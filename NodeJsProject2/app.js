@@ -1,6 +1,8 @@
 const express = require('express');
 const app = express(); 
 const url = require('url'); 
+const customError = require('./Utils/CustomError');
+const globalErrorHandler = require('./Controller/errorController');
 // const events = require('events'); 
 // const user = require('./Modules/user');
 // const fs = require('fs'); 
@@ -8,11 +10,31 @@ const dotenv = require('dotenv');
 dotenv.config({path:'.env'});
 const mongoose = require('mongoose');
 const moviesRouter = require('./Routes/movieRoutes')
+const authRouter = require('./Routes/authRouter')
 
 // const Movie = require('./Models/movieModel');
 app.use(express.json());
 app.use(express.static('./public'))
 app.use('/api/v1/movies', moviesRouter)
+app.use('/api/v1/users', authRouter)
+
+app.use((req, res , next) => {
+//   res.status(404).json({
+//     status: 'fail',
+//     message: `Cannot find ${req.originalUrl} on this server`
+//   });
+
+// const err = new Error(`Cannot find ${req.originalUrl} on this server`);
+// err.status = 'fail';
+// err.statusCode = '404';
+
+const err = new customError(`Cannot find ${req.originalUrl} on this server` , 404);
+
+next(err);
+});
+
+
+app.use(globalErrorHandler);
 
 
 
