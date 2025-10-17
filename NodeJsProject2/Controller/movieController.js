@@ -157,21 +157,21 @@ exports.updateMovie = async (req, res) => {
     }
 }
 
-exports.deleteMovie = async (req, res) => {
-    try{
+exports.deleteMovie = asyncErrorHandler(async (req, res) => {
+    //try{
         await Movie.findByIdAndDelete(req.params.id);
 
         res.status(204).json({
             status: 'success',
             data: null
         });
-    }catch(err){
-        res.status(404).json({
-            status:"fail",
-            message: err.message
-        });
-    }
-}
+    // }catch(err){
+    //     res.status(404).json({
+    //         status:"fail",
+    //         message: err.message
+    //     });
+    // }
+});
 
 exports.getMovieStats = asyncErrorHandler(async (req, res) => {
     // try{

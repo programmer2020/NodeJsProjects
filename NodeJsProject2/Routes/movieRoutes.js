@@ -17,8 +17,8 @@ router.route('/')
 
 
 router.route('/:id')
-    .get(moviesController.getMovie)
-    .patch(moviesController.updateMovie)
-    .delete(moviesController.deleteMovie)
+    .get(auhController.protect , moviesController.getMovie)
+    .patch(auhController.protect , moviesController.updateMovie)
+    .delete(auhController.protect , auhController.restrict('admin' , 'test1') , moviesController.deleteMovie)
 
 module.exports = router;

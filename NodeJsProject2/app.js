@@ -1,22 +1,50 @@
 const express = require('express');
+const rateLimit = require('express-rate-limit');
+const helmet = require('helmet');
 const app = express(); 
-const url = require('url'); 
-const customError = require('./Utils/CustomError');
-const globalErrorHandler = require('./Controller/errorController');
-// const events = require('events'); 
-// const user = require('./Modules/user');
-// const fs = require('fs'); 
-const dotenv = require('dotenv');
-dotenv.config({path:'.env'});
 const mongoose = require('mongoose');
 const moviesRouter = require('./Routes/movieRoutes')
 const authRouter = require('./Routes/authRouter')
+const customError = require('./Utils/CustomError');
+const globalErrorHandler = require('./Controller/errorController');
+const dotenv = require('dotenv');
+dotenv.config({path:'.env'});
+const hpp = require('http'); 
+const sanitize = require('express-mongo-sanitize');
+const xss = require('xss-clean');
+
+let limitter = rateLimit({
+    max : 3 , 
+    windowMS : 60 * 60 * 1000 , 
+    Message :'You Send So Many Requests'
+}); 
+
+app.use('/api' , limitter)
+app.use(helmet()); 
+// app.use(app); 
 
 // const Movie = require('./Models/movieModel');
-app.use(express.json());
+app.use(express.json({limit : '10kb'}));
+app.use(sanitize());
+app.use(xss());
+
+//show error message in global 
+// app.use((err, req, res, next) => {
+//   if (err.type === 'entity.too.large') {
+//     return res.status(413).json({
+//       status: 'fail',
+//       message: 'Request body too large! Max size is 10KB.'
+//     });
+//   }
+
+//   next(err); // لو مش error من النوع ده، نكمل لباقي الـ error handlers
+// });
+
+
 app.use(express.static('./public'))
 app.use('/api/v1/movies', moviesRouter)
 app.use('/api/v1/users', authRouter)
+
 
 app.use((req, res , next) => {
 //   res.status(404).json({
